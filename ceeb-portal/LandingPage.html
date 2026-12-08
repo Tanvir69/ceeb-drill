@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -107,7 +108,7 @@ h1{
   font-family:var(--disp);font-size:15px;font-weight:600;color:var(--ink2);
   font-variant-numeric:tabular-nums;
 }
-.dot{width:6px;height:6px;border-radius:50%;background:var(--teal);flex:0 0 auto}
+.eye-icon{color:var(--teal);flex:0 0 auto}
 .hello{
   margin-top:16px;font-size:13px;color:var(--ink3);
 }
@@ -195,7 +196,16 @@ button.go:disabled{opacity:.6;cursor:default}
   </main>
 
   <div class="count" id="count">
-    <span class="dot"></span><b id="countNum">&mdash;</b> visits so far
+    <svg class="eye-icon" viewBox="0 0 24 24"
+         width="18" height="18" fill="none"
+         stroke="currentColor" stroke-width="1.8"
+         stroke-linecap="round" stroke-linejoin="round"
+         aria-hidden="true">
+      <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
+      <circle cx="12" cy="12" r="3"/>
+    </svg>
+    <b id="countNum">&mdash;</b>
+    <span>portal visits</span>
   </div>
   <p class="foot">Best viewed on a laptop. Each pack is a single file and works offline once loaded.</p>
 </div>
@@ -219,8 +229,7 @@ button.go:disabled{opacity:.6;cursor:default}
       <p class="err" id="gErr"></p>
 
       <button class="go" type="submit" id="gBtn">Continue</button>
-      <p class="note">Only your name and email are recorded, so I can see who is using
-        the material. Nothing is shared with anyone else.</p>
+      <p class="note">Your name and email are stored in a Google Sheet managed by the portal owner for visitor tracking. They are not displayed publicly.</p>
     </form>
   </div>
 </div>
@@ -231,11 +240,8 @@ button.go:disabled{opacity:.6;cursor:default}
    ====================================================================== */
 var CONFIG = {
 
-  /* 1. Paste the Google Apps Script web-app URL here, between the quotes.
-        It looks like:  https://script.google.com/macros/s/AKfy..../exec
-        Leave it empty and the page still works - you just will not
-        collect any emails and the visit counter stays hidden.          */
-  endpoint: "",
+  /* Google Apps Script web-app URL */
+  endpoint: "https://script.google.com/a/macros/g.bracu.ac.bd/s/AKfycbzbuXv5D0bxfJSOlGeAZCAOEabsDYph-Z-PYr08sHl-7fFV0gpssefiVoPiN1YgZzqR/exec",
 
   /* 2. The two drill files, sitting next to this index.html             */
   online:  "online/CEEB_ONLINE.html",
@@ -280,22 +286,94 @@ var CONFIG = {
   $("author").href     = CONFIG.portfolio;
 
   /* --- talk to the sheet -------------------------------------------- */
-  /* A GET with query parameters is used deliberately: Apps Script does
-     not answer CORS preflight, so a JSON POST would be blocked by the
-     browser. Everything degrades quietly if the call fails.            */
+
+  /*
+   * READ:
+   * The peek action uses JSONP and is read-only.
+   *
+   * WRITE:
+   * Signup and visit actions use POST. The response is opaque because
+   * the Apps Script endpoint does not provide browser CORS headers.
+   * We therefore do not treat the POST response as confirmed data.
+   */
+
   function ping(params, done) {
-    if (!CONFIG.endpoint) { if (done) done(null); return; }
-    var q = [];
+    if (!CONFIG.endpoint) {
+      if (done) done(null);
+      return;
+    }
+
+    var action = String(params.action || "").toLowerCase();
+
+    /* Read-only counter request */
+    if (action === "peek") {
+      var query = [];
+
+      for (var key in params) {
+        if (Object.prototype.hasOwnProperty.call(params, key)) {
+          query.push(
+            encodeURIComponent(key) + "=" +
+            encodeURIComponent(params[key] == null ? "" : params[key])
+          );
+        }
+      }
+
+      query.push("callback=ceebCallback");
+
+      var script = document.createElement("script");
+      var finished = false;
+
+      var timer = setTimeout(function () {
+        finish(null);
+      }, 10000);
+
+      function finish(data) {
+        if (finished) return;
+        finished = true;
+
+        clearTimeout(timer);
+        delete window.ceebCallback;
+
+        if (script.parentNode) {
+          script.parentNode.removeChild(script);
+        }
+
+        if (done) done(data);
+      }
+
+      window.ceebCallback = function (data) {
+        finish(data);
+      };
+
+      script.onerror = function () {
+        finish(null);
+      };
+
+      script.src = CONFIG.endpoint + "?" + query.join("&");
+      document.head.appendChild(script);
+      return;
+    }
+
+    /* Write requests: signup and visit */
+    var body = new URLSearchParams();
+
     for (var k in params) {
       if (Object.prototype.hasOwnProperty.call(params, k)) {
-        q.push(encodeURIComponent(k) + "=" + encodeURIComponent(params[k]));
+        body.append(k, params[k] == null ? "" : String(params[k]));
       }
     }
-    var url = CONFIG.endpoint + "?" + q.join("&");
-    fetch(url, { method: "GET", redirect: "follow" })
-      .then(function (r) { return r.json(); })
-      .then(function (d) { if (done) done(d); })
-      .catch(function () { if (done) done(null); });
+
+    fetch(CONFIG.endpoint, {
+      method: "POST",
+      mode: "no-cors",
+      body: body
+    })
+    .then(function () {
+      if (done) done(null);
+    })
+    .catch(function () {
+      if (done) done(null);
+    });
   }
 
   function showCount(d) {
@@ -310,13 +388,20 @@ var CONFIG = {
     try { fresh = !sessionStorage.getItem(SESS); } catch (e) {}
     if (fresh) { try { sessionStorage.setItem(SESS, "1"); } catch (e) {} }
 
-    ping({
-      action: fresh ? "visit" : "peek",
-      vid:    rec && rec.vid ? rec.vid : "",
-      name:   rec && rec.name ? rec.name : "",
-      email:  rec && rec.email ? rec.email : "",
-      ref:    document.referrer || ""
-    }, showCount);
+    if (fresh) {
+      ping({
+        action: "visit",
+        vid:    rec && rec.vid ? rec.vid : "",
+        name:   rec && rec.name ? rec.name : "",
+        email:  rec && rec.email ? String(rec.email).trim().toLowerCase() : "",
+        ref:    document.referrer || ""
+      }, function () {
+        /* Read the updated global count after attempting to record visit. */
+        ping({ action: "peek" }, showCount);
+      });
+    } else {
+      ping({ action: "peek" }, showCount);
+    }
   }
 
   /* Honorifics are common in Bangladeshi names, so "Md. Tanvir Mahtab"
@@ -354,7 +439,7 @@ var CONFIG = {
     ev.preventDefault();
 
     var nm = $("gName").value.trim();
-    var em = $("gMail").value.trim();
+    var em = $("gMail").value.trim().toLowerCase();
     var err = $("gErr");
 
     $("gName").classList.remove("bad");
@@ -380,28 +465,36 @@ var CONFIG = {
     btn.disabled = true;
     btn.textContent = "One moment…";
 
-    var fresh = { name: nm, email: em, vid: newId(), at: new Date().toISOString() };
+    var fresh = {
+      name: nm,
+      email: em,
+      vid: newId(),
+      at: new Date().toISOString()
+    };
+
     write(fresh);
 
-    /* Record the sign-up, then open the page. The page opens either way,
-       so a blocked network never traps anybody on the form.            */
+    /*
+     * Record signup first. Once the POST attempt completes, open the page.
+     * A timeout ensures a network issue cannot trap the visitor.
+     */
     var opened = false;
-    var go = function (d) {
+
+    var go = function () {
       if (opened) return;
       opened = true;
-      showCount(d);
       openPage(fresh);
     };
 
     ping({
       action: "signup",
-      name:   nm,
-      email:  em,
-      vid:    fresh.vid,
-      ref:    document.referrer || ""
+      name: nm,
+      email: em,
+      vid: fresh.vid,
+      ref: document.referrer || ""
     }, go);
 
-    setTimeout(go, 2500);   /* never wait longer than this */
+    setTimeout(go, 2500);
   });
 })();
 </script>
