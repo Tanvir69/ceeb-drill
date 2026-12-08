@@ -507,5 +507,23 @@ function showCount(d) {
   });
 })();
 </script>
+
+     <!-- Right-click and Inspect shortcut restrictions -->
+<script>
+document.addEventListener("contextmenu", function (event) {
+    event.preventDefault();
+});
+
+document.addEventListener("keydown", function (event) {
+    if (
+        event.key === "F12" ||
+        (event.ctrlKey && event.shiftKey &&
+            ["I", "J", "C"].includes(event.key.toUpperCase())) ||
+        (event.ctrlKey && event.key.toUpperCase() === "U")
+    ) {
+        event.preventDefault();
+    }
+});
+</script>
 </body>
 </html>
