@@ -508,22 +508,30 @@ function showCount(d) {
 })();
 </script>
 
-     <!-- Right-click and Inspect shortcut restrictions -->
-<script>
-document.addEventListener("contextmenu", function (event) {
-    event.preventDefault();
-});
 
-document.addEventListener("keydown", function (event) {
-    if (
-        event.key === "F12" ||
-        (event.ctrlKey && event.shiftKey &&
-            ["I", "J", "C"].includes(event.key.toUpperCase())) ||
-        (event.ctrlKey && event.key.toUpperCase() === "U")
-    ) {
+<script>
+(function () {
+    // Disable right-click
+    document.addEventListener("contextmenu", function (event) {
         event.preventDefault();
-    }
-});
+    });
+
+    // Block common developer-tool shortcuts
+    document.addEventListener("keydown", function (event) {
+        var key = event.key.toUpperCase();
+
+        if (
+            key === "F12" ||
+            (event.ctrlKey && event.shiftKey &&
+                ["I", "J", "C", "K"].includes(key)) ||
+            (event.ctrlKey && key === "U")
+        ) {
+            event.preventDefault();
+            event.stopPropagation();
+        }
+    }, true);
+})();
 </script>
+
 </body>
 </html>
