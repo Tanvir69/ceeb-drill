@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CEEB &mdash; Certified Expert in E-Banking | BIBM</title>
+<meta name="description" content="Study and drill packs for the BIBM Certified Expert in E-Banking (CEEB) programme &mdash; online part and offline part.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+<!-- ====================================================================
+     CEEB portal - a single page in front of the two drill files.
+
+     EDIT ONLY THE CONFIG BLOCK IN THE SCRIPT AT THE BOTTOM OF THIS FILE.
+     Everything else can be left exactly as it is.
+     ==================================================================== -->
+
+<style>
+:root{
+  --ink:#2b2621; --ink2:#4e463f; --ink3:#7b7066;
+  --paper:#fffdf8; --surface:#f6f1e7; --surface2:#ece4d4;
+  --line:#e6ddcb; --line2:#cfc3ac;
+  --blue:#3d6b9e; --blue-d:#2a4d75; --blue-l:#eef3f8;
+  --teal:#1b6f68; --teal-l:#e3f3f1;
+  --amber:#8a6212; --amber-l:#fbf1d9;
+  --red:#b24a3f;
+  --disp:"Space Grotesk","IBM Plex Sans",system-ui,sans-serif;
+  --sans:"IBM Plex Sans","Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;min-height:100vh;background:var(--surface);color:var(--ink);
+  font-family:var(--sans);font-size:16px;line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  display:flex;align-items:center;justify-content:center;padding:32px 20px;
+}
+/* a very quiet texture so the page is not a flat slab of colour */
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(circle at 18% 12%, rgba(138,98,18,.07), transparent 42%),
+    radial-gradient(circle at 84% 88%, rgba(61,107,158,.07), transparent 46%);
+}
+.wrap{position:relative;z-index:1;width:100%;max-width:580px;text-align:center}
+
+.card{
+  background:var(--paper);border:1px solid var(--line);border-top:3px solid var(--amber);
+  border-radius:8px;padding:44px 36px 34px;
+}
+.eyebrow{
+  font-size:11.5px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;
+  color:var(--amber);margin:0 0 14px;
+}
+h1{
+  font-family:var(--disp);font-size:clamp(26px,6.2vw,36px);font-weight:700;
+  letter-spacing:-.025em;line-height:1.12;margin:0;color:var(--ink);
+}
+.abbr{
+  font-family:var(--disp);font-size:13px;font-weight:600;letter-spacing:.26em;
+  color:var(--ink3);margin:12px 0 0;
+}
+.rule{height:1px;background:var(--line);margin:26px 0 22px}
+.by{margin:0;font-size:14.5px;color:var(--ink3)}
+.by a{
+  color:var(--blue-d);font-weight:600;text-decoration:none;
+  border-bottom:1.5px solid var(--line2);padding-bottom:1px;transition:.15s;
+}
+.by a:hover,.by a:focus-visible{border-bottom-color:var(--blue);color:var(--blue)}
+.role{margin:3px 0 0;font-size:13px;color:var(--ink3)}
+
+.picks{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:30px}
+@media(max-width:520px){.picks{grid-template-columns:1fr}}
+.pick{
+  display:block;text-decoration:none;text-align:left;cursor:pointer;
+  background:var(--paper);border:1px solid var(--line2);border-radius:6px;
+  padding:18px 18px 16px;transition:.16s;position:relative;
+}
+.pick:hover,.pick:focus-visible{
+  transform:translateY(-2px);border-color:var(--pc);
+  box-shadow:0 6px 18px rgba(43,38,33,.08);
+}
+.pick:focus-visible{outline:2px solid var(--pc);outline-offset:2px}
+.pick .tag{
+  display:block;font-size:10.5px;font-weight:600;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--pc);margin-bottom:6px;
+}
+.pick .nm{
+  display:block;font-family:var(--disp);font-size:19px;font-weight:600;
+  letter-spacing:-.015em;color:var(--ink);line-height:1.2;
+}
+.pick .ds{display:block;margin-top:7px;font-size:13px;color:var(--ink3);line-height:1.5}
+.pick .go{
+  display:block;margin-top:12px;font-size:12.5px;font-weight:600;color:var(--pc);
+}
+.pick.on{--pc:var(--teal)}
+.pick.off{--pc:var(--blue)}
+
+.foot{margin-top:22px;font-size:12.5px;color:var(--ink3)}
+.count{
+  display:none;align-items:center;gap:8px;justify-content:center;
+  margin-top:18px;font-size:12.5px;color:var(--ink3);
+}
+.count.show{display:flex}
+.count b{
+  font-family:var(--disp);font-size:15px;font-weight:600;color:var(--ink2);
+  font-variant-numeric:tabular-nums;
+}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--teal);flex:0 0 auto}
+.hello{
+  margin-top:16px;font-size:13px;color:var(--ink3);
+}
+.hello span{color:var(--ink2);font-weight:600}
+
+/* ----------------------------------------------------------- the gate -- */
+.gate{
+  position:fixed;inset:0;z-index:50;display:none;
+  align-items:center;justify-content:center;padding:20px;
+  background:rgba(43,38,33,.46);backdrop-filter:blur(5px);
+}
+.gate.show{display:flex}
+.gbox{
+  width:100%;max-width:420px;background:var(--paper);border-radius:9px;
+  border:1px solid var(--line);border-top:3px solid var(--teal);
+  padding:30px 28px 26px;text-align:left;
+  box-shadow:0 20px 50px rgba(43,38,33,.22);
+}
+.gbox h2{
+  font-family:var(--disp);font-size:21px;font-weight:600;letter-spacing:-.02em;
+  margin:0 0 8px;color:var(--ink);
+}
+.gbox p.lead{margin:0 0 20px;font-size:14px;line-height:1.6;color:var(--ink3)}
+label{
+  display:block;font-size:11.5px;font-weight:600;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--ink3);margin-bottom:6px;
+}
+input{
+  width:100%;font:inherit;font-size:15px;color:var(--ink);
+  background:var(--surface);border:1px solid var(--line2);border-radius:5px;
+  padding:11px 13px;margin-bottom:16px;transition:.14s;
+}
+input:focus{outline:none;border-color:var(--teal);background:var(--paper);
+  box-shadow:0 0 0 3px rgba(27,111,104,.12)}
+input.bad{border-color:var(--red);box-shadow:0 0 0 3px rgba(178,74,63,.12)}
+.err{
+  display:none;margin:-10px 0 14px;font-size:12.5px;color:var(--red);font-weight:500;
+}
+.err.show{display:block}
+button.go{
+  width:100%;font:inherit;font-family:var(--disp);font-size:15px;font-weight:600;
+  color:#fff;background:var(--teal);border:1px solid var(--teal);border-radius:5px;
+  padding:12px;cursor:pointer;transition:.14s;letter-spacing:.01em;
+}
+button.go:hover{background:#155954;border-color:#155954}
+button.go:disabled{opacity:.6;cursor:default}
+.note{margin:14px 0 0;font-size:11.5px;line-height:1.55;color:var(--ink3)}
+
+.hidden{display:none !important}
+@media(prefers-reduced-motion:reduce){*{transition:none !important}}
+</style>
+</head>
+
+<body>
+
+<div class="wrap" id="page" aria-hidden="false">
+  <main class="card">
+    <p class="eyebrow">Bangladesh Institute of Bank Management</p>
+    <h1>Certified Expert<br>in E-Banking</h1>
+    <p class="abbr">C E E B</p>
+
+    <div class="rule"></div>
+
+    <p class="by">Prepared by
+      <a id="author" href="#" target="_blank" rel="noopener">Md. Tanvir Mahtab</a>
+    </p>
+    <p class="role">Software Engineer</p>
+
+    <div class="picks">
+      <a class="pick on" id="lnkOnline" href="#">
+        <span class="tag">Part A</span>
+        <span class="nm">Online Part</span>
+        <span class="ds">Study notes, drills and mock questions for the online module.</span>
+        <span class="go">Open &rarr;</span>
+      </a>
+      <a class="pick off" id="lnkOffline" href="#">
+        <span class="tag">Part B</span>
+        <span class="nm">Offline Part</span>
+        <span class="ds">On-campus module &mdash; notes, animations, mock paper and viva.</span>
+        <span class="go">Open &rarr;</span>
+      </a>
+    </div>
+
+    <p class="hello hidden" id="hello">Welcome back, <span id="helloName"></span>.</p>
+  </main>
+
+  <div class="count" id="count">
+    <span class="dot"></span><b id="countNum">&mdash;</b> visits so far
+  </div>
+  <p class="foot">Best viewed on a laptop. Each pack is a single file and works offline once loaded.</p>
+</div>
+
+<!-- ------------------------------------------------------------- gate -- -->
+<div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gTitle">
+  <div class="gbox">
+    <h2 id="gTitle">Before you go in</h2>
+    <p class="lead">Tell me who you are, so I know who the packs are reaching. You will
+      only be asked once on this device.</p>
+
+    <form id="gForm" novalidate>
+      <label for="gName">Your name</label>
+      <input id="gName" name="name" type="text" autocomplete="name"
+             placeholder="Md. Tanvir Mahtab" required>
+
+      <label for="gMail">Email address</label>
+      <input id="gMail" name="email" type="email" autocomplete="email"
+             placeholder="you@bank.com.bd" required>
+
+      <p class="err" id="gErr"></p>
+
+      <button class="go" type="submit" id="gBtn">Continue</button>
+      <p class="note">Only your name and email are recorded, so I can see who is using
+        the material. Nothing is shared with anyone else.</p>
+    </form>
+  </div>
+</div>
+
+<script>
+/* ======================================================================
+   CONFIG - this is the only part you need to change.
+   ====================================================================== */
+var CONFIG = {
+
+  /* 1. Paste the Google Apps Script web-app URL here, between the quotes.
+        It looks like:  https://script.google.com/macros/s/AKfy..../exec
+        Leave it empty and the page still works - you just will not
+        collect any emails and the visit counter stays hidden.          */
+  endpoint: "",
+
+  /* 2. The two drill files, sitting next to this index.html             */
+  online:  "online/CEEB_ONLINE.html",
+  offline: "offline/CEEB_OFFLINE.html",
+
+  /* 3. Your portfolio                                                   */
+  portfolio: "https://tanvir69.github.io/TanvirMahtab/",
+
+  /* 4. Set to false if you would rather not ask for a name and email    */
+  askForDetails: true
+};
+/* ===================================================================== */
+
+
+(function () {
+  "use strict";
+
+  var KEY = "ceeb_portal_v1";
+  var SESS = "ceeb_portal_session";
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* localStorage can throw in private windows, so every use is guarded. */
+  function read() {
+    try { return JSON.parse(localStorage.getItem(KEY) || "null"); }
+    catch (e) { return null; }
+  }
+  function write(o) {
+    try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {}
+  }
+  function newId() {
+    try {
+      if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    } catch (e) {}
+    return "v-" + Date.now().toString(36) + "-" +
+           Math.random().toString(36).slice(2, 10);
+  }
+
+  /* --- wire the links and the byline -------------------------------- */
+  $("lnkOnline").href  = CONFIG.online;
+  $("lnkOffline").href = CONFIG.offline;
+  $("author").href     = CONFIG.portfolio;
+
+  /* --- talk to the sheet -------------------------------------------- */
+  /* A GET with query parameters is used deliberately: Apps Script does
+     not answer CORS preflight, so a JSON POST would be blocked by the
+     browser. Everything degrades quietly if the call fails.            */
+  function ping(params, done) {
+    if (!CONFIG.endpoint) { if (done) done(null); return; }
+    var q = [];
+    for (var k in params) {
+      if (Object.prototype.hasOwnProperty.call(params, k)) {
+        q.push(encodeURIComponent(k) + "=" + encodeURIComponent(params[k]));
+      }
+    }
+    var url = CONFIG.endpoint + "?" + q.join("&");
+    fetch(url, { method: "GET", redirect: "follow" })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { if (done) done(d); })
+      .catch(function () { if (done) done(null); });
+  }
+
+  function showCount(d) {
+    if (!d || typeof d.views !== "number") return;
+    $("countNum").textContent = d.views.toLocaleString("en-US");
+    $("count").classList.add("show");
+  }
+
+  /* --- count this visit, once per browser session ------------------- */
+  function countVisit(rec) {
+    var fresh = true;
+    try { fresh = !sessionStorage.getItem(SESS); } catch (e) {}
+    if (fresh) { try { sessionStorage.setItem(SESS, "1"); } catch (e) {} }
+
+    ping({
+      action: fresh ? "visit" : "peek",
+      vid:    rec && rec.vid ? rec.vid : "",
+      name:   rec && rec.name ? rec.name : "",
+      email:  rec && rec.email ? rec.email : "",
+      ref:    document.referrer || ""
+    }, showCount);
+  }
+
+  /* Honorifics are common in Bangladeshi names, so "Md. Tanvir Mahtab"
+     should greet Tanvir rather than Md. */
+  var TITLES = /^(md|mohd|mohammad|muhammad|mst|mr|mrs|ms|miss|dr|prof|engr)\.?$/i;
+  function firstName(full) {
+    var parts = String(full).trim().split(/\s+/);
+    while (parts.length > 1 && TITLES.test(parts[0])) parts.shift();
+    return parts[0] || String(full).trim();
+  }
+
+  /* --- the gate ------------------------------------------------------ */
+  var rec = read();
+
+  function openPage(r) {
+    $("gate").classList.remove("show");
+    if (r && r.name) {
+      $("helloName").textContent = firstName(r.name);
+      $("hello").classList.remove("hidden");
+    }
+    countVisit(r);
+  }
+
+  if (!CONFIG.askForDetails || (rec && rec.email)) {
+    openPage(rec);
+  } else {
+    $("gate").classList.add("show");
+    setTimeout(function () { $("gName").focus(); }, 120);
+  }
+
+  /* --- submit -------------------------------------------------------- */
+  var okMail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+  $("gForm").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+
+    var nm = $("gName").value.trim();
+    var em = $("gMail").value.trim();
+    var err = $("gErr");
+
+    $("gName").classList.remove("bad");
+    $("gMail").classList.remove("bad");
+    err.classList.remove("show");
+
+    if (nm.length < 2) {
+      $("gName").classList.add("bad");
+      err.textContent = "Please put in your name.";
+      err.classList.add("show");
+      $("gName").focus();
+      return;
+    }
+    if (!okMail.test(em)) {
+      $("gMail").classList.add("bad");
+      err.textContent = "That email address does not look right.";
+      err.classList.add("show");
+      $("gMail").focus();
+      return;
+    }
+
+    var btn = $("gBtn");
+    btn.disabled = true;
+    btn.textContent = "One moment…";
+
+    var fresh = { name: nm, email: em, vid: newId(), at: new Date().toISOString() };
+    write(fresh);
+
+    /* Record the sign-up, then open the page. The page opens either way,
+       so a blocked network never traps anybody on the form.            */
+    var opened = false;
+    var go = function (d) {
+      if (opened) return;
+      opened = true;
+      showCount(d);
+      openPage(fresh);
+    };
+
+    ping({
+      action: "signup",
+      name:   nm,
+      email:  em,
+      vid:    fresh.vid,
+      ref:    document.referrer || ""
+    }, go);
+
+    setTimeout(go, 2500);   /* never wait longer than this */
+  });
+})();
+</script>
+</body>
+</html>
