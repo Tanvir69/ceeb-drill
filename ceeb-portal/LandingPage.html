@@ -381,8 +381,8 @@ var CONFIG = {
   }
 
 function showCount(d) {
-  if (!d || d.success !== true || typeof d.views !== "number") {
-    $("countNum").textContent = "—";
+  if (!d || typeof d.views !== "number") {
+    $("countNum").textContent = "0";
     return;
   }
 
